@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+/* Warna mengikuti tema lewat variabel; atribut data-theme diatur oleh theme.js */
+:root { color-scheme: light; --page:#fafafa; --surface:#fff; --ink:#111827; --soft:#374151; --muted:#6b7280; --line:#e5e7eb; --hover:#f3f4f6; --danger-bg:#fef2f2; --danger-line:#fecaca; --danger-ink:#991b1b; }
+[data-theme=dark] { color-scheme: dark; --page:#0d1015; --surface:#151a22; --ink:#f3f4f6; --soft:#c3cad5; --muted:#9ca3af; --line:#262c38; --hover:#1d232d; --danger-bg:#2a1215; --danger-line:#5b2227; --danger-ink:#fca5a5; }
+
+@theme inline {
+  --font-sans: "Google Sans", "Google Sans Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-hover: var(--hover);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-line: var(--danger-line);
+  --color-danger-ink: var(--danger-ink);
+  --color-brand: #fe2c55;
+  --color-brand-dark: #e11d48;
+}
+
+@layer base {
+  body { @apply bg-page font-sans text-ink antialiased; }
+  button:not(:disabled), a[href] { cursor: pointer; }
+}
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg border px-4 py-2.5 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand; }
+  .btn.disabled, .btn:disabled { @apply pointer-events-none opacity-60; }
+  .btn-brand { @apply border-brand bg-brand text-white hover:border-brand-dark hover:bg-brand-dark; }
+  .btn-outline { @apply border-line bg-surface text-ink hover:bg-hover; }
+  .chip { @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-line bg-surface px-3 py-1 text-sm text-soft; }
+  .chip:empty { @apply hidden; }
+  .chip i { @apply text-muted; }
+  .chip.active { @apply border-brand text-ink; }
+  .chip.active i { @apply text-brand; }
+  .panel { @apply mx-auto w-full max-w-[760px] rounded-2xl border border-line bg-surface p-5; }
+  .step { @apply h-full rounded-2xl border border-line bg-surface p-5; }
+  .alert { @apply flex items-start gap-2 rounded-lg border border-danger-line bg-danger-bg px-4 py-3 text-danger-ink; }
+  .spinner { @apply inline-block size-[1em] animate-spin rounded-full border-2 border-current border-r-transparent; }
+}
+
+/* Layar pembuka: animasi masuk murni CSS; JS hanya menutupnya. Fail-safe otomatis hilang setelah 8 detik. */
+@keyframes splash-pop { 0% { opacity: 0; transform: scale(.6); } 60% { opacity: 1; transform: scale(1.08); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes splash-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes splash-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes splash-fill { from { width: 0; } to { width: 100%; } }
+@keyframes splash-failsafe { to { opacity: 0; visibility: hidden; } }
+#splash { transition: opacity .45s ease; animation: splash-failsafe .3s ease 8s forwards; }
+#splash.leaving { opacity: 0; pointer-events: none; }
+#splash-logo { animation: splash-pop .7s cubic-bezier(.2,.8,.3,1) both, splash-float 1.6s ease-in-out .8s infinite; }
+#splash-name { animation: splash-rise .5s ease .25s both; }
+#splash-bar { animation: splash-fill 1.2s cubic-bezier(.4,0,.2,1) .2s both; }
+
+[data-theme=dark] .rough-annotation { mix-blend-mode: normal !important; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
